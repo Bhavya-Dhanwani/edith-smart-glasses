@@ -161,7 +161,10 @@ export class Soundtrack {
     // The last film opens on a spoken line, so its song starts over as the blinds part: nobody should miss it on the way there.
     if (deck.name === 'blinds' && near.name === 'blinds') {
       if (near.open === 0) this.armed = true
-      else if (near.open > 0.5 && this.armed && now > this.busyUntil && !this.loading) { this.armed = false; if (this.position(deck) > 2) { this.change(deck.name, deck.source.buffer!, true); return } }
+      else if (near.open > 0.5 && this.armed) {
+        if (this.position(deck) < 4) this.armed = false // the line is still to come, at 4.2 s
+        else if (now > this.busyUntil && !this.loading) { this.armed = false; this.change(deck.name, deck.source.buffer!, true); return }
+      }
     } else this.armed = true
     // Have the songs on either side ready before they are needed.
     const at = films.findIndex((f) => f.name === deck.name); for (const f of [films[at + 1], films[at - 1]]) if (f) void this.load(f.name).catch(() => {})
