@@ -2,7 +2,7 @@ import build from '../../../assets/song-build.m4a'
 import edith from '../../../assets/song-edith.m4a'
 import hologram from '../../../assets/song-hologram.m4a'
 import suit from '../../../assets/song-suit.m4a'
-import { cue, type Song } from './mix'
+import { beatAt, cue, type Song } from './mix'
 import { switchRoute, via } from './route'
 
 /** Each file is a film's exact loop with this many seconds of itself added at both ends, so the loop point is clean. */
@@ -14,7 +14,8 @@ const SONGS: Record<string, Song & { url: string; seconds: number }> = {
   screen: { url: hologram, bpm: (80 * 60) / (1239 / 24), beats: 80, seconds: 1239 / 24 },
   letters: { url: edith, bpm: (80 * 60) / (1280 / 24), beats: 80, seconds: 1280 / 24 },
   wall: { url: build, bpm: (144 * 60) / (1249 / 24), beats: 144, seconds: 1249 / 24 },
-  blinds: { url: suit, bpm: (96 * 60) / (1486 / 24), beats: 96, seconds: 1486 / 24 },
+  blinds: { url: suit, bpm: (104 * 60) / (1639 / 24), beats: 104, seconds: 1639 / 24,
+    bars: [0, 2.705, 5.365, 8, 10.655, 13.31, 15.91, 18.545, 21.205, 23.885, 26.48, 29.12, 31.755, 34.435, 37.015, 39.65, 42.3, 44.945, 47.505, 50.04, 52.565, 55.105, 57.635, 60.395, 63.055, 65.625, 68.305] },
 }
 
 interface Deck { name: string; song: Song & { seconds: number }; source: AudioBufferSourceNode; low: BiquadFilterNode; high: BiquadFilterNode; gain: GainNode; echo: GainNode; startedAt: number }
@@ -161,7 +162,7 @@ export class Soundtrack {
     aim(deck.low.frequency, SOFT * (20000 / SOFT) ** mine.open, now, 0.12)
     aim(this.out.gain, (0.6 + 0.4 * mine.open) * talking, now, 0.2)
     if (mine.open > 0 && this.position(deck) > 0) this.follow(mine.el.querySelector('video')!, deck)
-    const beats = (this.position(deck) - (ctx.outputLatency || 0)) * deck.song.bpm / 60 / (deck.song.bpm > 120 ? 2 : 1)
-    this.onBeat(beats < 0 ? 0 : Math.exp(-5 * (beats % 1)) * (0.5 + 0.5 * mine.open))
+    const beats = beatAt(deck.song, Math.max(0, this.position(deck) - (ctx.outputLatency || 0))) / (deck.song.bpm > 120 ? 2 : 1)
+    this.onBeat(Math.exp(-5 * (beats % 1)) * (0.5 + 0.5 * mine.open))
   }
 }

@@ -2,10 +2,10 @@
 import subprocess,sys,wave,re; from edit import *; from scipy.signal import resample
 SR=48000
 #        file        bpm      first beat  beat number of the drop
-SONG={'build':('loser',166.010,.360,29),'holo':('starboy',93.0,.528,236),'edith':('sunflower',90.015,.045,106),'suit':('starboy',93.0,.512,20)}
-name=sys.argv[1]; f,bpm,p0,kd=SONG[name]; e=EDL(name); n=e.n*SR//24; r=(e.units/12*60/bpm)/(e.n/24)      # r: under 0.2%, so the loop is a whole number of beats and a whole number of frames
+SONG={'build':('loser',166.010,.360,29),'holo':('starboy',93.0,.528,236),'edith':('sunflower',90.015,.045,106),'suit':('black',None,None,None)}
+name=sys.argv[1]; f,bpm,p0,kd=SONG[name]; e=EDL(name); n=e.n*SR//24; r=1 if bpm is None else (e.units/12*60/bpm)/(e.n/24)      # r: under 0.2%, so the loop is a whole number of beats and a whole number of frames
 x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'mu/dl/{f}.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'<f4').reshape(-1,2)
-t0=p0+(kd-e.dropu/12)*60/bpm; pad=.25; tail=e.beat/24; L=pad+n/SR+tail+pad
+t0=float(open('sheets/suit.beats').readline()) if bpm is None else p0+(kd-e.dropu/12)*60/bpm; pad=.25; tail=e.beat/24; L=pad+n/SR+tail+pad
 seg=x[int(round((t0-pad*r)*SR)):][:int(round(L*r*SR))]; seg=resample(seg,int(round(L*SR)),axis=0); a=int(pad*SR); m=int(tail*SR)
 out=seg[a:a+n].copy(); ring=seg[a+n:a+n+m]*(np.linspace(1,0,m)**2)[:,None]; out[:m]+=ring
 k=int(.012*SR); out[-k:]=out[-k:]*np.linspace(1,1,k)[:,None]+seg[a-k:a]*np.linspace(0,1,k)[:,None]

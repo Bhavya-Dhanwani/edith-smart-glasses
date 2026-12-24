@@ -47,7 +47,8 @@ def shake(ed,F0):
     for h,g in ed.hits:
         q=F0-h
         if 0<=q<16: k=g*math.exp(-q/3.5); x+=17*k*math.sin(q*2.3+.6); y+=12*k*math.cos(q*2.9); zz+=.07*k; fl+=.55*g*math.exp(-q/1.6)
-    if any(a<=F0/ed.beat<b for a,b in ed.pulse): zz+=.022*math.exp(-(F0%ed.beat)/2.6)
+    P=ed.pos(F0)
+    if any(a<=P<b for a,b in ed.pulse): zz+=.022*math.exp(-(P%1)*ed.beat/2.6)
     return x,y,zz,fl
 class Clip:                              # one source shot on the timeline
     def __init__(c,sh,start,prev): c.sh,c.start,c.n,c.prev,c.cut,c.ov=sh,start,sh.n,prev,sh.cut,sh.ov
@@ -106,16 +107,17 @@ class Glasses:                           # what each lens sees
             rim=np.zeros((H,W),'uint8'); cv2.polylines(rim,[np.round(poly*16).astype('int32')],True,255,max(1,int(5*min(z,3))),cv2.LINE_AA,4); rim=rim.astype('float32')/255*(1-go); out=out*(1-rim[...,None])+rim[...,None]*.93
         b=np.array([[CX-(60+px)*z,CY-150*z],[CX-(20+px)*z,CY-178*z],[CX+(20-px)*z,CY-178*z],[CX+(60-px)*z,CY-150*z]])+[sx,sy]; rim=np.zeros((H,W),'uint8'); cv2.polylines(rim,[np.round(b*16).astype('int32')],False,255,max(1,int(5*min(z,3))),cv2.LINE_AA,4)
         return np.maximum(out,rim[...,None].astype('float32')/255*.93*(1-go))
-BEAT={'build':1440/166.01,'holo':1440/93.0,'edith':1440/90.015,'suit':1440/93.0}      # frames per beat at 24 fps, from the song itself (cut lists below are written on a 12-unit beat)
+SUIT_BEATS=[float(x) for x in open(f'{ROOT}/sheets/suit.beats').read().split()[1:]]
+BEAT={'build':1440/166.01,'holo':1440/93.0,'edith':1440/90.015,'suit':SUIT_BEATS[-1]*24/(len(SUIT_BEATS)-1)}      # frames per beat at 24 fps, from the song itself (cut lists below are written on a 12-unit beat)
 FILM_CUTS={k:[float(x) for x in open(f'{ROOT}/sheets/{k}.cuts').read().split()] for k in('home','element','mark2','vp','edith')}
 class Edit:
-    def __init__(e,items,drop,calm,fade=16,beat=12,pulse=None):
+    def __init__(e,items,drop,calm,fade=16,beat=12,pulse=None,beats=None):
         e.pulse=pulse or [(drop/12,calm/12)]
-        k=beat/12; q=lambda t:int(round(t*k)); e.beat=beat; e.dropu=drop; drop,calm=q(drop),q(calm); at=0
+        k=beat/12; grid=None if beats is None else np.array(beats)*24; q=(lambda t:int(round(t*k))) if beats is None else (lambda t:int(round(np.interp(t/12,range(len(grid)),grid)))); e.pos=(lambda f:f/beat) if beats is None else (lambda f:float(np.interp(f,grid,range(len(grid))))); e.beat=beat; e.dropu=drop; drop,calm=q(drop),q(calm); at=0
         for it in items:
             n0=it.n; it.n=q(at+n0)-q(at); at+=n0
             inner=[x for g in (getattr(it,'rows',None) or getattr(it,'pairs',None) or []) for x in g]
-            for sh in inner: sh.n=q(sh.n)
+            for sh in inner: sh.n=int(round(sh.n*k))
             for sh in inner+([it] if isinstance(it,Shot) else []):      # never slower than real time: use more of the film, up to its next cut
                 end=sh.a+sh.n/24
                 if sh.a<sh.b<end: sh.b=min([end]+[max(sh.b,c-.1) for c in FILM_CUTS[sh.src] if c>sh.a+.05])
@@ -215,17 +217,21 @@ def EDL(name):
           # 32: long nights
           A(M,8.6,3,1.04,1.14,.45,.5,sp=2.2,hit=.5),A(M,21.2,2,1.04,1.12,.5,.45,'whipL',sp=1.8),A(M,115.2,1,1.05,1.14,.5,.45),A(M,118.6,1,1.05,1.12,.5,.5),A(M,120.9,1,1.1,1.16,.5,.45),
           S(M,37,56,36,z=(1.05,1.12),curve='sm',cut='whipR'),A(Hm,86.2,1,1.04,1.1,.5,.5,sp=1.3),A(Hm,128.0,1,1.05,1.12,.5,.5,sp=1.5),A(M,124.6,1,1.1,1.25,.55,.5,'push'),
-          A(M,76.4,2,1.6,1.2,.25,.45,sp=2,hit=.6),A(M,29.6,1,1.3,1.42,.5,.45,sp=1.4),A(Hm,43.0,1,1.05,1.15,.45,.5,'whipR',sp=1.4),A(M,154.0,1,1.05,1.15,.6,.5,sp=1.4),
-          # 51: what keeps him alive
-          A(Hm,79.3,3,1.25,1.05,.52,.45,hit=.4),A(M,129.6,2,1.05,1.15,.45,.5,'luma',ov=8,sp=1.2),A(M,133.9,2,1.05,1.15,.4,.6),A(Hm,72.6,2,1.05,1.12,.55,.45),A(El,161.6,3,1.1,1.3,.6,.5),A(El,166.95,2,1.04,1.14,.45,.45),
-          # 65: ready
+          A(M,76.4,2,1.6,1.2,.25,.45,sp=2,hit=.6),A(M,29.6,1,1.3,1.42,.5,.45,sp=1.4),A(Hm,43.0,1,1.05,1.15,.45,.5,'whipR',sp=1.4),
+          # 50: what keeps him alive
+          A(Hm,79.4,2,1.25,1.05,.52,.45,hit=.4),A(M,129.6,2,1.05,1.15,.45,.5,'luma',ov=8,sp=1.2),A(M,133.9,2,1.05,1.15,.4,.6),A(Hm,72.6,1,1.05,1.12,.55,.45),A(El,162.0,2,1.1,1.3,.6,.5),A(El,166.95,2,1.04,1.14,.45,.45),
+          # 61: ready
           Panels([[S(El,163.9,165.2,24,z=(1.2,1.3),at=(.65,.45)),S(M,143.2,144.5,24,z=(1.1,1.2),at=(.3,.6))],[S(M,86.8,88.1,24,z=(1.2,1.25),at=(.55,.45)),S(M,155,156.3,24,z=(1.2,1.3),at=(.62,.5))],[S(M,123.2,124.5,24,z=(1.2,1.3),at=(.64,.5)),S(Hm,120,121.3,24,z=(1.1,1.2),at=(.7,.45))]],48),
           A(M,137.5,1,1.1,1.2,.4,.6),A(M,142.0,1,1.05,1.2,.6,.5),A(M,159.8,2,1.04,1.12,.6,.5,sp=1.3),A(M,163.8,3,1.1,1.45,.62,.5,sp=1.35,curve='in'),
-          # 76: blast, as the chorus comes in
+          # 72: blast, as the chorus comes in
           A(M,166.75,2,1.02,1.1,hit=1.3),A(M,168.65,2,1.05,1.12,.55,.45),
           *quick([(M,132.6,133.2,(1.1,1.2),(.4,.6),'cut'),(Hm,108.7,109.2,(1.1,1.2),(.4,.5),'cut'),(M,82.7,83.1,(1.05,1.15),(.5,.5),'cut'),(El,163.0,163.5,(1.2,1.3),(.6,.5),'cut'),(M,126.0,126.5,(1.2,1.3),(.55,.5),'cut'),(Hm,80.8,81.3,(1.2,1.3),(.53,.45),'cut'),(M,140.4,140.9,(1.05,1.15),(.5,.5),'cut'),(Hm,107.8,108.3,(1.05,1.15),(.5,.5),'cut')],6),
-          S(M,59,74,36,z=(1.04,1.12),curve='sm',cut='whipR'),A(Hm,104.0,3,1.04,1.14,cut='whipL',hit=.5),A(Hm,111.1,2,1.05,1.15,.55,.45),
-          S(M,84.8,88.2,48,z=(1.45,1.15),at=(.52,.42),hit=.5)],96,336,16,BEAT[name],pulse=[(8,51),(65,92)])
+          S(M,59,74,48,z=(1.04,1.12),curve='sm',cut='whipR',hit=.5),A(Hm,104.0,2,1.04,1.14,cut='whipL'),A(Hm,111.1,2,1.05,1.15,.55,.45,'push'),
+          # 88: the second half of the chorus
+          A(M,153.6,2,1.05,1.15,.6,.5,hit=.6,sp=1.4),A(Hm,46.4,2,1.04,1.2,.55,.45,'whipR'),
+          Panels([[S(Hm,80.2,81.5,24,z=(1.25,1.3),at=(.53,.45)),S(M,85.4,86.7,24,z=(1.2,1.25),at=(.55,.45))],[S(M,136.2,137.5,24,z=(1.1,1.2),at=(.35,.6)),S(Hm,11.2,12.5,24,z=(1.1,1.2),at=(.75,.5))],[S(M,29.0,30.3,24,z=(1.3,1.35),at=(.52,.45)),S(El,164.4,165.7,24,z=(1.2,1.3),at=(.65,.45))]],48),
+          A(M,26.6,2,1.3,1.42,.52,.45,'whipL',sp=1.3),A(Hm,118.7,2,1.04,1.12,.6,.45,'spin'),
+          S(M,84.8,88.2,48,z=(1.45,1.15),at=(.52,.42),hit=.5)],96,336,16,BEAT[name],pulse=[(8,50),(61,100)],beats=SUIT_BEATS)
     E='edith'
     def specs(rows): return Glasses([(S(*a[:4],z=a[4],at=a[5]),S(*b[:4],z=b[4],at=b[5])) for a,b in rows],12*len(rows))
     e=Edit([S(E,32.85,34.75,42,z=(1.35,1.12),at=(.5,.5),curve='rest',cut='push'),S(E,37.25,38.9,30,z=(1.14,1.3),at=(.72,.4)),S(E,48.85,49.35,12,z=(1.2,1.6),at=(.42,.33),cut='lens',ov=12),
