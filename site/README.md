@@ -2,7 +2,9 @@
 
 `npm install`, then `npm run dev`. Production build: `npm run build`.
 
-Set `VITE_SITE_URL` in `.env` to the final address, for example `https://example.com`, before building. Link previews need it.
+The build also writes the page's words into `dist/index.html` (`prerender.mjs`), so search engines and link previews can read them.
+
+Live at https://edith.bhavyadhanwani.dev. That address is written in `index.html`, `public/robots.txt` and `public/sitemap.xml`; change it in all three if the site moves.
 
 ## 3D glasses
 The glasses on the page are drawn live from `src/assets/edith.glb`. After changing the Blender model, make that file again from the project folder. `film/export.py` lists the exact commands at the top.

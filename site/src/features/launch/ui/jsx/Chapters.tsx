@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import launch from '../../../../assets/launch.mp4'
 import launchPoster from '../../../../assets/launch.webp'
 import launchTall from '../../../../assets/launch-tall.mp4'
@@ -23,12 +23,12 @@ export function Nav() {
 export function Hero() {
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const tall = matchMedia('(max-width: 640px) and (orientation: portrait)').matches
+  const tall = open && matchMedia('(max-width: 640px) and (orientation: portrait)').matches
   return (
     <section id="top" className={css.hero} data-shot="hero" data-hint="Drag me">
       <Stretch text="EDITH" className={css.name} />
       <div className={css.foot}>
-        <h1>Glasses that answer.</h1>
+        <h1>Smart glasses that answer.</h1>
         <button className={bits.button} onClick={() => { setOpen(true); dialog.current!.showModal() }}><Roll>Watch the film</Roll></button>
       </div>
       <dialog ref={dialog} className={css.film} aria-label="Launch film" onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && dialog.current!.close()}>
@@ -42,7 +42,7 @@ export function Hero() {
 
 /** Sees, shows, speaks. The words slide past while the glasses turn to the part they are about. */
 export function Senses({ sound, onLoud }: { sound: Sound; onLoud: (loud: boolean) => void }) {
-  const canSpeak = 'speechSynthesis' in window
+  const canSpeak = useSyncExternalStore(() => () => {}, () => 'speechSynthesis' in window, () => false)
   useEffect(() => () => { if (canSpeak) speechSynthesis.cancel() }, [canSpeak])
   const speak = () => {
     speechSynthesis.cancel()
@@ -82,7 +82,7 @@ export function Contact() {
       <a href={MAILTO} aria-label="Write to me"><Stretch text="Write to me" /></a>
       <div className={css.links}>
         <a className={bits.button} href={MAILTO}><Roll>Email me</Roll></a>
-        <p><a href="https://www.bhavyadhanwani.dev"><Roll>Bhavya Dhanwani</Roll></a><a href="https://edith.bhavyadhanwani.dev"><Roll>Build notes</Roll></a><a href="https://github.com/Bhavya-Dhanwani"><Roll>GitHub</Roll></a></p>
+        <p><a href="https://www.bhavyadhanwani.dev"><Roll>Bhavya Dhanwani</Roll></a><a href="https://edithresearch.bhavyadhanwani.dev"><Roll>Build notes</Roll></a><a href="https://github.com/Bhavya-Dhanwani"><Roll>GitHub</Roll></a></p>
       </div>
     </footer>
   )
