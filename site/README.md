@@ -23,4 +23,4 @@ Changing only the words or the sound needs just the second command, as long as `
 
 ## Music
 
-One soundtrack runs down the whole page (`src/features/launch/sound/Soundtrack.ts`). The nearest film's song plays, muffled between films and open on them. Songs change on the beat, and the films are silent and follow the music's clock. The beat maths is in `mix.ts`; check it with `node mix.check.ts`. Each `song-*.m4a` is its film's exact loop with 0.25 s of itself at both ends.
+One soundtrack runs down the whole page (`src/features/launch/sound/Soundtrack.ts`). The nearest film's song plays, softer between films and open on them. Songs change on the beat, and the films are silent and follow the music's clock. The beat maths is in `mix.ts`; check it with `node mix.check.ts`. Each `song-*.m4a` is its film's exact loop with 0.25 s of itself at both ends.

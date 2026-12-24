@@ -10,4 +10,6 @@ _dump/
 site/film/_frames/
 # Full songs: not ours to share. music.py expects them in mu/dl/.
 edits_preview/src/music/
+# Full-quality copies with sound, about 70 MB each
+edits_preview/*.mp4
 .claude/settings.local.json

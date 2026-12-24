@@ -6,12 +6,14 @@ import { cue, type Song } from './mix'
 
 /** Each file is a film's exact loop with this many seconds of itself added at both ends, so the loop point is clean. */
 const EDGE = 0.25
+/** Between films the treble above this many hertz is held back a little; on a film nothing is. */
+const SOFT = 3200
 /** Which song belongs to which film, by the film's data-kind. Speeds are the ones the films were cut to. */
 const SONGS: Record<string, Song & { url: string; seconds: number }> = {
-  screen: { url: hologram, bpm: (36 * 60) / (557 / 24), beats: 36, seconds: 557 / 24 },
-  letters: { url: edith, bpm: (28 * 60) / (448 / 24), beats: 28, seconds: 448 / 24 },
-  wall: { url: build, bpm: (32 * 60) / (278 / 24), beats: 32, seconds: 278 / 24 },
-  blinds: { url: suit, bpm: (32 * 60) / (331 / 24), beats: 32, seconds: 331 / 24 },
+  screen: { url: hologram, bpm: (80 * 60) / (1239 / 24), beats: 80, seconds: 1239 / 24 },
+  letters: { url: edith, bpm: (80 * 60) / (1280 / 24), beats: 80, seconds: 1280 / 24 },
+  wall: { url: build, bpm: (144 * 60) / (1249 / 24), beats: 144, seconds: 1249 / 24 },
+  blinds: { url: suit, bpm: (128 * 60) / (1326 / 24), beats: 128, seconds: 1326 / 24 },
 }
 
 interface Deck { name: string; song: Song & { seconds: number }; source: AudioBufferSourceNode; low: BiquadFilterNode; high: BiquadFilterNode; gain: GainNode; echo: GainNode; startedAt: number }
@@ -22,7 +24,7 @@ const aim = (p: AudioParam, to: number, now: number, slow: number) => { if (Math
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const ramp = (x: number, from: number, to: number) => { const k = clamp((x - from) / (to - from)); return k * k * (3 - 2 * k) }
 
-/** One soundtrack for the whole page. The nearest film's song plays, muffled between films and open on them. Songs change on the beat, and the films follow the music. */
+/** One soundtrack for the whole page. The nearest film's song plays, softer between films and open on them. Songs change on the beat, and the films follow the music. */
 export class Soundtrack {
   private ctx = new AudioContext({ latencyHint: 'playback' })
   private out = this.ctx.createGain()
@@ -85,7 +87,7 @@ export class Soundtrack {
   private play(name: string, buffer: AudioBuffer, when: number): Deck {
     const { ctx } = this; const song = SONGS[name]; const source = ctx.createBufferSource()
     source.buffer = buffer; source.loop = true; source.loopStart = EDGE; source.loopEnd = EDGE + song.seconds
-    const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 900; low.Q.value = 0.8
+    const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = SOFT; low.Q.value = 0.8
     const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 10
     const gain = ctx.createGain(); gain.gain.value = 0; const echo = ctx.createGain(); echo.gain.value = 0
     source.connect(low).connect(high).connect(gain).connect(this.out); high.connect(echo).connect(this.echo)
@@ -147,8 +149,8 @@ export class Soundtrack {
     // Have the songs on either side ready before they are needed.
     const at = films.findIndex((f) => f.name === deck.name); for (const f of [films[at + 1], films[at - 1]]) if (f) void this.load(f.name).catch(() => {})
     const mine = films[at]; const talking = document.querySelector('dialog[open]') ? 0 : 'speechSynthesis' in window && speechSynthesis.speaking ? 0.25 : 1
-    aim(deck.low.frequency, 900 * (20000 / 900) ** mine.open, now, 0.12)
-    aim(this.out.gain, (0.5 + 0.5 * mine.open) * talking, now, 0.2)
+    aim(deck.low.frequency, SOFT * (20000 / SOFT) ** mine.open, now, 0.12)
+    aim(this.out.gain, (0.6 + 0.4 * mine.open) * talking, now, 0.2)
     if (mine.open > 0 && this.position(deck) > 0) this.follow(mine.el.querySelector('video')!, deck)
     const beats = (this.position(deck) - (ctx.outputLatency || 0)) * deck.song.bpm / 60 / (deck.song.bpm > 120 ? 2 : 1)
     this.onBeat(beats < 0 ? 0 : Math.exp(-5 * (beats % 1)) * (0.5 + 0.5 * mine.open))

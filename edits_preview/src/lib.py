@@ -3,7 +3,7 @@ cv2.setNumThreads(1)
 F=24000/1001; W,H=1920,800
 ROOT=os.path.dirname(os.path.abspath(__file__))
 SEG={}
-for p in glob.glob(ROOT+'/n/*.mp4'):
+for p in glob.glob(ROOT+'/n/*.mp4')+glob.glob('D:/work/clg/edith_tmp/n/*.mp4'):
     s,b=os.path.basename(p)[:-4].split('_'); SEG.setdefault(s,[]).append((float(b),p))
 for s in SEG: SEG[s].sort()
 CAP={}

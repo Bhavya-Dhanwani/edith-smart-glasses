@@ -12,7 +12,7 @@
 | `blender/` | The model with animations, all sizes, the build script and `renders/` |
 | `cad/` | STEP file of the whole model |
 | `site/` | The website: live 3D glasses and scroll-driven films |
-| `edits_preview/` | The four film edits, and the scripts that cut them |
+| `edits_preview/` | The scripts that cut the four films. The films themselves are in `site/src/assets/` |
 | `archive_v1/` | The first version, with thicker arms |
 
 ## Order of work

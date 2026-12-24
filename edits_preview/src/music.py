@@ -10,8 +10,8 @@ seg=x[int(round((t0-pad*r)*SR)):][:int(round(L*r*SR))]; seg=resample(seg,int(rou
 out=seg[a:a+n].copy(); ring=seg[a+n:a+n+m]*(np.linspace(1,0,m)**2)[:,None]; out[:m]+=ring
 k=int(.012*SR); out[-k:]=out[-k:]*np.linspace(1,1,k)[:,None]+seg[a-k:a]*np.linspace(0,1,k)[:,None]
 def lufs(y):
-    w=wave.open(f'a_{name}.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes()); w.close()
-    s=subprocess.run(['ffmpeg','-hide_banner','-i',f'a_{name}.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr; return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',s)[-1])
+    w=wave.open(f'D:/work/clg/edith_tmp/a_{name}.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes()); w.close()
+    s=subprocess.run(['ffmpeg','-hide_banner','-i',f'D:/work/clg/edith_tmp/a_{name}.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr; return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',s)[-1])
 out*=.5/np.abs(out).max(); g=10**((-14-lufs(out))/20); g=min(g,.84/np.abs(out).max()); l=lufs(out*g); out*=g
 mono=out.mean(1); d=np.abs(np.diff(np.r_[mono[-2400:],mono[:2400]])); db=lambda s:20*np.log10(np.sqrt((s**2).mean())+1e-9); D=e.drop*2000; B=int(e.beat*2000)
 print(name,f,f'{e.n} frames {n/SR:.2f}s, speed x{r:.4f}, from {t0:.2f}s | {l:.1f} LUFS | join jump {d[2399]:.3f} vs typical {np.percentile(d,95):.3f} | level last/first beat {db(mono[-B:]):.1f}/{db(mono[:B]):.1f} | before/after drop {db(mono[D-B:D]):.1f}/{db(mono[D:D+B]):.1f}')
