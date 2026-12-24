@@ -15,7 +15,10 @@ export function Moment({ kind, src, still, label, sound, children }: { kind: 'sc
       else if (!still) el.play().catch(() => {})
     }, { threshold: 0.35 })
     watch.observe(el.closest('section')!.firstElementChild!)
-    return () => watch.disconnect()
+    /** Start loading a film a screen before you reach it, so it is ready to play. */
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.preload = 'auto'; near.disconnect() } }, { rootMargin: '100% 0px' })
+    near.observe(el.closest('section')!)
+    return () => { watch.disconnect(); near.disconnect() }
   }, [])
   /** Turning the sound on starts this film again, so its song begins at the beginning. */
   useEffect(() => {
