@@ -1,0 +1,51 @@
+/* Order from back to front: the hero name, the canvas (z 1), words (z 2), solid sections (z 3), menu. */
+.nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; height: 76px; padding: 0 var(--pad); color: #fff; mix-blend-mode: difference; pointer-events: none; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; pointer-events: auto; }
+.nav nav { display: flex; gap: clamp(18px, 2.6vw, 40px); }
+
+.hero { position: relative; height: 100svh; min-height: 560px; }
+.name { position: absolute; inset: 11svh var(--pad) auto; font-size: min(25vw, 62svh); line-height: 0.78; }
+.foot { position: absolute; inset: auto var(--pad) clamp(24px, 4svh, 48px); display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.foot > * { position: relative; z-index: 2; }
+.foot h1 { max-width: 8ch; font-size: clamp(2rem, 4.4vw, 5rem); }
+.film { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #000; }
+.film[open] { display: grid; align-content: center; }
+.film > button { --fill: #fff; --on: #0a0a0a; position: absolute; top: 20px; right: 20px; }
+
+.sense { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 28px; min-height: 135svh; padding: 0 var(--pad); color: #fff; pointer-events: none; }
+.sense h2 { font-size: clamp(4.5rem, 14vw, 17rem); line-height: 0.8; }
+.sense p { max-width: 22ch; font-size: clamp(1.125rem, 1.5vw, 1.625rem); line-height: 1.35; }
+.sense .right, .sense.right { align-items: end; text-align: right; }
+.sense button { --fill: #fff; --on: #0a0a0a; pointer-events: auto; }
+
+/* Words that cross the glasses turn light over dark and dark over light. */
+.foot h1, .apart, .count { color: #fff; mix-blend-mode: difference; }
+
+.build { position: relative; }
+.apart { position: relative; z-index: 2; height: 130svh; margin-bottom: 240svh; padding: calc(25svh + 60px) var(--pad) 0; pointer-events: none; }
+.apart h2 { font-size: clamp(2.75rem, 6vw, 7.5rem); }
+.apart p { margin-top: 20px; font-size: clamp(1.125rem, 1.5vw, 1.625rem); }
+.count { position: sticky; z-index: 2; bottom: clamp(24px, 4svh, 48px); display: flex; align-items: end; gap: 16px; padding: 0 var(--pad); margin-top: 125svh; font-size: clamp(1.125rem, 1.5vw, 1.625rem); font-weight: 500; pointer-events: none; }
+.count > :first-child { font-size: clamp(6rem, 19vw, 22rem); line-height: 0.74; font-variant-numeric: tabular-nums; }
+.together { height: 100svh; margin-top: -80svh; }
+
+.contact { --fill: #fff; --on: #0a0a0a; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: end; gap: clamp(24px, 4svh, 48px); height: 110svh; padding: 0 var(--pad) clamp(24px, 4svh, 48px); color: #fff; pointer-events: none; }
+.contact a, .contact button { pointer-events: auto; text-decoration: none; }
+.contact > a { font-size: min(12.6vw, 34svh); }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+.links p { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.links p a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+/* No 3D on this device: the dark chapters bring their own background. */
+:global(html[data-flat]) :is(.sense, .contact) { background: var(--night); }
+:global(html[data-flat]) :is(.count, .together) { display: none; }
+
+@media (max-aspect-ratio: 9/10) {
+  .name { top: 88px; }
+  .sense, .sense.right { justify-content: end; align-items: start; text-align: left; gap: 16px; padding-bottom: 32svh; }
+  .sense h2 { font-size: 21vw; }
+  .foot { flex-direction: column; align-items: start; }
+  .foot h1 { font-size: 13vw; }
+  .apart { padding-top: calc(15svh + 100px); }
+  .apart h2 { font-size: 13vw; }
+}

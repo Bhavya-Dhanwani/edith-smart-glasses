@@ -1,0 +1,4 @@
+.cursor { position: fixed; top: 0; left: 0; z-index: 20; pointer-events: none; }
+.cursor span { display: block; margin: 18px 0 0 18px; padding: 5px 14px; border-radius: 99px; background: var(--fg); color: var(--bg); font-size: 0.85rem; scale: 0; transform-origin: top left; transition: scale 0.35s var(--ease); }
+.cursor[data-on='true'] span { scale: 1; }
+@media (hover: none) { .cursor { display: none; } }

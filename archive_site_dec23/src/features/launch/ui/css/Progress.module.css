@@ -1,0 +1,14 @@
+.progress { padding: 110px var(--pad) var(--gap); }
+.progress h2 { margin-bottom: clamp(40px, 6vw, 90px); }
+.progress li { display: grid; grid-template-columns: 2fr 2fr 60px; gap: 16px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line); position: relative; isolation: isolate; transition: padding 0.5s var(--ease), color 0.3s; }
+.progress li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fg); scale: 1 0; transform-origin: bottom; transition: scale 0.45s var(--ease); }
+.progress li:last-child { border-bottom: 1px solid var(--line); }
+@media (hover: hover) {
+  .progress li:hover { padding-inline: 20px; color: var(--bg); }
+  .progress li:hover::before { scale: 1 1; }
+  .progress li:hover :is(p, span) { color: inherit; }
+}
+.progress p, .progress span { color: var(--soft); transition: color 0.3s; }
+.progress span { text-align: right; }
+.progress li[data-state='Done'] span { color: var(--fg); }
+@media (max-width: 700px) { .progress li { grid-template-columns: 1fr auto; } .progress p { grid-row: 2; } }

@@ -1,0 +1,23 @@
+.footer { min-height: 90vh; display: flex; flex-direction: column; align-items: start; gap: 40px; padding: clamp(90px, 12vw, 180px) var(--pad) 28px; background: var(--fg); color: var(--bg); }
+.footer h2 { max-width: 11ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.pill { padding: 18px 34px; border-radius: 99px; background: var(--bg); color: var(--fg); font-weight: 500; transition: scale 0.4s var(--ease); }
+.pill:hover { scale: 1.05; }
+.pill:active { scale: 0.95; }
+.copy { min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.copy:hover { text-decoration-thickness: 2px; }
+.links { margin-top: auto; width: 100%; display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.links span { margin-right: auto; }
+.links a { text-underline-offset: 4px; }
+.dialog { width: min(560px, calc(100vw - 32px)); margin: auto; padding: 28px; border: 0; background: var(--bg); color: var(--fg); opacity: 0; translate: 0 24px; transition: opacity 0.35s, translate 0.5s var(--ease), overlay 0.5s allow-discrete, display 0.5s allow-discrete; }
+.dialog[open] { opacity: 1; translate: 0; }
+@starting-style { .dialog[open] { opacity: 0; translate: 0 24px; } }
+.dialog::backdrop { background: rgb(0 0 0 / 60%); }
+.dialog form { display: grid; gap: 24px; }
+.dialog header { display: flex; justify-content: space-between; align-items: center; }
+.dialog header button { min-height: 44px; }
+.dialog label { display: grid; gap: 6px; color: var(--soft); }
+.dialog :is(input, textarea) { font: inherit; color: var(--fg); background: none; border: 0; border-bottom: 1px solid var(--soft); border-radius: 0; padding: 8px 0; resize: vertical; outline: 0; transition: border-color 0.2s, box-shadow 0.2s; }
+.dialog :is(input, textarea):focus { border-color: var(--fg); box-shadow: 0 1px 0 var(--fg); }
+.dialog .pill { background: var(--fg); color: var(--bg); }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }

@@ -1,0 +1,5 @@
+.film { position: relative; background: var(--film-bg, var(--night)); }
+.film video { width: 100%; height: auto; max-height: 100svh; object-fit: contain; }
+.controls { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+.controls button { min-height: 40px; min-width: 76px; padding: 0 16px; border-radius: 99px; background: rgb(240 240 240 / 94%); color: var(--ink); font-size: 0.875rem; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .controls button:hover { background: #fff; } }

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EDITH glasses — clean look preview</title>
+<style>
+  html,body{margin:0;height:100%;background:#0e0f12;color:#e8e8ea;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+  #c{position:fixed;inset:0;display:block}
+  #ui{position:fixed;left:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:10}
+  button{background:#1b1d22;color:#e8e8ea;border:1px solid #2c2f36;border-radius:8px;padding:8px 12px;cursor:pointer}
+  button:hover{background:#262a31}
+  button.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+  #hint{position:fixed;left:16px;bottom:14px;color:#9aa0ab;z-index:10}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <button data-view="34" class="on">3/4</button>
+  <button data-view="front">Front</button>
+  <button data-view="side">Side</button>
+  <button data-view="top">Top</button>
+  <button id="spin">Spin</button>
+</div>
+<div id="hint">Drag to rotate · scroll to zoom · clean front: just lenses + a small camera, nothing on the glass</div>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.55;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x15171c);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.target.set(0,0,-60);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x30333c,0.9));
+const key = new THREE.DirectionalLight(0xffffff,2.2); key.position.set(120,180,220); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd0ff,0.9); fill.position.set(-160,40,80); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff,1.2); rim.position.set(-40,120,-220); scene.add(rim);
+
+// ---------- materials ----------
+const matFrame = new THREE.MeshStandardMaterial({color:0x17191e, roughness:0.4, metalness:0.3});
+const matLens  = new THREE.MeshPhysicalMaterial({color:0x10141a, roughness:0.05, metalness:0,
+                   transmission:0.9, thickness:1.2, ior:1.5, transparent:true, opacity:0.5});
+const matCam   = new THREE.MeshStandardMaterial({color:0x05070a, roughness:0.25, metalness:0.7});
+const matGlass = new THREE.MeshPhysicalMaterial({color:0x223, roughness:0.1, transmission:0.8, transparent:true, opacity:0.4});
+
+// ---------- dims (mm): NORMAL glasses proportions ----------
+const LENS_W=50, LENS_H=35, RIM=3, LCX=36, DEPTH=6;
+const INNER = LCX - LENS_W/2 - RIM;        // inner rim edge (~8) -> nose gap = 2*INNER (~16)
+const HINGE = LCX + LENS_W/2 + RIM;        // outer rim edge (~64)
+const root = new THREE.Group(); scene.add(root);
+
+function roundedRect(ctx, w, h, r){
+  ctx.moveTo(-w/2+r,-h/2);
+  ctx.lineTo(w/2-r,-h/2); ctx.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+  ctx.lineTo(w/2,h/2-r);  ctx.quadraticCurveTo(w/2,h/2,w/2-r,h/2);
+  ctx.lineTo(-w/2+r,h/2); ctx.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);
+  ctx.lineTo(-w/2,-h/2+r);ctx.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+}
+function holeRect(cx,cy,w,h,r){
+  const p=new THREE.Path();
+  p.moveTo(cx-w/2+r,cy-h/2);
+  p.lineTo(cx+w/2-r,cy-h/2); p.quadraticCurveTo(cx+w/2,cy-h/2,cx+w/2,cy-h/2+r);
+  p.lineTo(cx+w/2,cy+h/2-r);  p.quadraticCurveTo(cx+w/2,cy+h/2,cx+w/2-r,cy+h/2);
+  p.lineTo(cx-w/2+r,cy+h/2);  p.quadraticCurveTo(cx-w/2,cy+h/2,cx-w/2,cy+h/2-r);
+  p.lineTo(cx-w/2,cy-h/2+r);  p.quadraticCurveTo(cx-w/2,cy-h/2,cx-w/2+r,cy-h/2);
+  return p;
+}
+// ----- a single lens RIM (thin rounded frame), NOT a slab -----
+function lensRim(cx){
+  const o=new THREE.Shape(); roundedRect(o, LENS_W+2*RIM, LENS_H+2*RIM, 7);
+  o.holes.push(holeRect(0,0,LENS_W,LENS_H,6));
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:DEPTH,bevelEnabled:true,bevelThickness:1,bevelSize:1,bevelSegments:3}), matFrame);
+  m.position.set(cx,0,-DEPTH/2); return m;
+}
+root.add(lensRim(-LCX)); root.add(lensRim(LCX));
+
+// ----- small bridge connecting the two rims at the TOP (nose gap open below) -----
+const bridge=new THREE.Mesh(new RoundedBoxGeometry(2*INNER+8, 7, DEPTH, 4, 2.5), matFrame);
+bridge.position.set(0, LENS_H/2-3, 0); root.add(bridge);
+
+// ----- small hinge blocks at the outer-top corners -----
+for(const sx of [-1,1]){
+  const h=new THREE.Mesh(new RoundedBoxGeometry(7,12,DEPTH+1,4,2), matFrame);
+  h.position.set(sx*HINGE, LENS_H/2-7, 0); root.add(h);
+}
+
+// ----- clean lenses (NOTHING on them) -----
+for(const sx of [-LCX, LCX]){
+  const g=new THREE.Mesh(new THREE.BoxGeometry(LENS_W-1, LENS_H-1, 1.2), matLens);
+  g.position.set(sx,0,0); root.add(g);
+}
+
+// ----- subtle camera on the top-LEFT corner (small, integrated) -----
+const camB=new THREE.Mesh(new RoundedBoxGeometry(7,6,5,3,2), matCam);
+camB.position.set(-HINGE+1, LENS_H/2-7, DEPTH/2+1); root.add(camB);
+const camL=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,1.5,20), matGlass);
+camL.rotation.x=Math.PI/2; camL.position.set(-HINGE+1, LENS_H/2-7, DEPTH/2+3.2); root.add(camL);
+
+// ----- THIN temples like real glasses: slim arm + ear curve -----
+function temple(sx){
+  const TW=5, TH=6, ay=LENS_H/2-7;          // 5 x 6 mm — a normal glasses arm
+  const arm=new THREE.Mesh(new RoundedBoxGeometry(TW,TH,120,4,2.5), matFrame);
+  arm.position.set(sx*HINGE, ay, -60); root.add(arm);
+  const ear=new THREE.Mesh(new RoundedBoxGeometry(TW,TH,42,4,2.5), matFrame);
+  ear.rotation.x=0.42; ear.position.set(sx*HINGE, ay-4, -112); root.add(ear);  // overlaps arm end, curves down
+}
+temple(-1); temple(1);
+
+// ---------- views (auto-framed from the model bounds) ----------
+const box = new THREE.Box3().setFromObject(root);
+const CEN = box.getCenter(new THREE.Vector3());
+const R = box.getBoundingSphere(new THREE.Sphere()).radius;
+const DIST = R / Math.sin(THREE.MathUtils.degToRad(camera.fov/2)) * 1.08;
+const dirs = {
+  '34':   new THREE.Vector3( 0.55, 0.42, 0.72),
+  'front':new THREE.Vector3( 0.00, 0.06, 1.00),
+  'side': new THREE.Vector3( 1.00, 0.06, 0.04),
+  'top':  new THREE.Vector3( 0.00, 1.00, 0.02),
+};
+function setView(v){
+  const d = dirs[v].clone().normalize();
+  camera.position.copy(CEN).addScaledVector(d, DIST);
+  controls.target.copy(CEN); controls.update();
+}
+setView('34');
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); setView(b.dataset.view);
+});
+let spinning=false;
+document.getElementById('spin').onclick=e=>{ spinning=!spinning; e.target.classList.toggle('on',spinning); };
+
+function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+renderer.setAnimationLoop(()=>{ if(spinning) root.rotation.y+=0.006; controls.update(); renderer.render(scene,camera); });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+vp 149 166
+vp 166 183
+vp 130 137
+vp 122 126
+home 2.5 18
+home 36 60
+home 60 82
+home 96 118
+element 33 62
+element 70 100
+element 100 136
+element 154 169
+mark2 0 36
+mark2 36 73
+mark2 122 141
+edith 30 55
+edith 73 107

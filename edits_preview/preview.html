@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>EDITH edits, looping</title>
+<style>body{margin:0;background:#000;color:#fff;font:500 16px system-ui}video{display:block;width:100%;cursor:pointer}p{margin:14px 20px}</style>
+<p>Click a video to turn its sound on or off.</p>
+<video src="web/build.mp4?v=4" autoplay muted loop playsinline></video>
+<video src="web/hologram.mp4?v=4" autoplay muted loop playsinline></video>
+<video src="web/edith.mp4?v=4" autoplay muted loop playsinline></video>
+<script>const v=[...document.querySelectorAll('video')];v.forEach(a=>a.onclick=()=>{const on=a.muted;v.forEach(b=>b.muted=true);a.muted=!on;a.play()})</script>

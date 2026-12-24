@@ -1,0 +1,290 @@
+{
+ "volume_mm3": {
+  "front_body": 30081,
+  "front_face": 16422,
+  "temple_L": 12484,
+  "plate_L": 7408,
+  "camera_cover": 792,
+  "pod_cover_L": 1491,
+  "temple_R": 5728,
+  "plate_R": 6973,
+  "pod_cover_R": 1491
+ },
+ "mesh": {
+  "front_body": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "front_face": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "temple_L": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "plate_L": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "camera_cover": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "pod_cover_L": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "temple_R": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "plate_R": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "pod_cover_R": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  }
+ },
+ "part_vs_print_open": [],
+ "part_vs_part": [],
+ "print_vs_print_open": [],
+ "detent_rub": 0.179,
+ "fold": [],
+ "fold_steps": [
+  0,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60,
+  65,
+  70,
+  75,
+  80,
+  85,
+  90
+ ],
+ "camera_cone": [],
+ "hud_blocked": [],
+ "weight": {
+  "electronics": {
+   "F": 24.36,
+   "L": 36.699999999999996,
+   "R": 17.339999999999996
+  },
+  "prints": {
+   "front_body": 38.2,
+   "front_face": 20.9,
+   "temple_L": 15.9,
+   "plate_L": 9.4,
+   "camera_cover": 1.0,
+   "pod_cover_L": 1.9,
+   "temple_R": 7.3,
+   "plate_R": 8.9,
+   "pod_cover_R": 1.9
+  },
+  "left_arm": 64.9,
+  "right_arm": 35.4,
+  "front": 83.4,
+  "print_total": 105.2,
+  "wires": 3.0,
+  "total": 186.6
+ },
+ "bbox": {
+  "front_body": [
+   168.6,
+   51.0,
+   45.5
+  ],
+  "front_face": [
+   168.6,
+   12.9,
+   46.0
+  ],
+  "temple_L": [
+   38.4,
+   122.2,
+   29.6
+  ],
+  "plate_L": [
+   9.8,
+   148.8,
+   54.8
+  ],
+  "camera_cover": [
+   26.8,
+   28.2,
+   2.4
+  ],
+  "pod_cover_L": [
+   2.4,
+   48.5,
+   43.9
+  ],
+  "temple_R": [
+   12.0,
+   87.5,
+   24.8
+  ],
+  "plate_R": [
+   9.8,
+   136.2,
+   54.8
+  ],
+  "pod_cover_R": [
+   2.4,
+   48.5,
+   43.9
+  ]
+ },
+ "overall": [
+  192.7,
+  189.3,
+  65.0
+ ],
+ "wires": {
+  "static": [],
+  "hinge": [],
+  "hinge_min_gap": 0.75
+ },
+ "exposed": {
+  "HUD screen L": {
+   "+X": 1
+  },
+  "Battery L": {
+   "+X": 1,
+   "+Y": 2
+  },
+  "Speaker L": {
+   "+Z": 1,
+   "+Y": 1
+  },
+  "Mic 1": {
+   "-Y": 33,
+   "-Z": 4,
+   "-X": 5,
+   "+Z": 8
+  },
+  "Amp L": {
+   "-X": 6
+  },
+  "Mic mute switch": {
+   "+Z": 188,
+   "-X": 71,
+   "-Y": 72,
+   "+X": 92,
+   "+Y": 86
+  },
+  "Camera power switch": {
+   "-X": 77,
+   "+Z": 188,
+   "-Y": 81,
+   "+X": 92,
+   "+Y": 86
+  },
+  "Battery R": {
+   "-X": 1,
+   "+Y": 2
+  },
+  "Speaker R": {
+   "+Y": 1,
+   "+Z": 5,
+   "-Y": 1,
+   "-Z": 1
+  },
+  "Mic 2": {
+   "+X": 1,
+   "-Z": 1,
+   "-X": 8,
+   "-Y": 2
+  },
+  "Amp R": {
+   "+Z": 10,
+   "+X": 9
+  },
+  "Main power switch": {
+   "+X": 76,
+   "+Z": 187,
+   "-Y": 78,
+   "-X": 90,
+   "+Y": 86
+  },
+  "XIAO ESP32-S3": {
+   "+Z": 2,
+   "-Z": 250,
+   "-Y": 97,
+   "-X": 67,
+   "+Y": 59,
+   "+X": 66
+  },
+  "2.4 GHz antenna": {
+   "+Y": 2,
+   "-Y": 1,
+   "-Z": 1,
+   "+X": 6
+  },
+  "Luckfox Pico Mini A": {
+   "-Y": 5,
+   "-X": 8,
+   "-Z": 5,
+   "+Z": 5,
+   "+Y": 4
+  },
+  "MT3608 boost": {
+   "+Z": 19,
+   "-X": 1,
+   "-Z": 1
+  },
+  "SC3336 camera": {
+   "-X": 64,
+   "-Y": 900,
+   "-Z": 300,
+   "+Z": 287,
+   "+X": 336
+  },
+  "Camera ribbon (FFC)": {
+   "-Y": 26,
+   "-X": 4,
+   "-Z": 3,
+   "+X": 1
+  }
+ },
+ "PASS": true
+}

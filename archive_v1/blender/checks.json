@@ -1,0 +1,259 @@
+{
+ "volume_mm3": {
+  "front_body": 31505,
+  "front_face": 16366,
+  "temple_L": 13614,
+  "plate_L": 6047,
+  "camera_cover": 792,
+  "temple_R": 7020,
+  "plate_R": 5250
+ },
+ "mesh": {
+  "front_body": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "front_face": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "temple_L": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "plate_L": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "camera_cover": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "temple_R": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  },
+  "plate_R": {
+   "nonmanifold": 0,
+   "flipped": 0,
+   "islands": 1,
+   "self_intersections": 0,
+   "thin": []
+  }
+ },
+ "part_vs_print_open": [],
+ "part_vs_part": [],
+ "print_vs_print_open": [],
+ "detent_rub": 0.179,
+ "fold": [],
+ "fold_steps": [
+  0,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60,
+  65,
+  70,
+  75,
+  80,
+  85,
+  90
+ ],
+ "camera_cone": [],
+ "hud_blocked": [],
+ "weight": {
+  "electronics": {
+   "F": 24.36,
+   "L": 36.1,
+   "R": 17.339999999999996
+  },
+  "prints": {
+   "front_body": 40.0,
+   "front_face": 20.8,
+   "temple_L": 17.3,
+   "plate_L": 7.7,
+   "camera_cover": 1.0,
+   "temple_R": 8.9,
+   "plate_R": 6.7
+  },
+  "left_arm": 62.1,
+  "right_arm": 32.9,
+  "front": 85.2,
+  "print_total": 102.4,
+  "wires": 3.0,
+  "total": 183.2
+ },
+ "bbox": {
+  "front_body": [
+   173.6,
+   58.6,
+   49.4
+  ],
+  "front_face": [
+   168.6,
+   13.5,
+   49.9
+  ],
+  "temple_L": [
+   38.4,
+   119.9,
+   29.6
+  ],
+  "plate_L": [
+   6.0,
+   137.4,
+   46.9
+  ],
+  "camera_cover": [
+   26.8,
+   28.2,
+   2.4
+  ],
+  "temple_R": [
+   19.3,
+   77.9,
+   24.8
+  ],
+  "plate_R": [
+   6.0,
+   117.5,
+   46.9
+  ]
+ },
+ "overall": [
+  197.7,
+  178.2,
+  59.0
+ ],
+ "wires": {
+  "static": [],
+  "hinge": [],
+  "hinge_min_gap": 0.75
+ },
+ "exposed": {
+  "HUD screen L": {
+   "+X": 1
+  },
+  "Battery L": {
+   "-X": 3,
+   "-Y": 5,
+   "-Z": 1,
+   "+Y": 1
+  },
+  "Speaker L": {
+   "+Y": 2,
+   "+Z": 2,
+   "-X": 2
+  },
+  "Mic 1": {
+   "+Z": 9,
+   "-Y": 1,
+   "-X": 7
+  },
+  "Amp L": {
+   "+Z": 4,
+   "-X": 4
+  },
+  "Mic mute switch": {
+   "-X": 77,
+   "+Z": 188,
+   "-Y": 80,
+   "+X": 81,
+   "+Y": 84
+  },
+  "Battery R": {
+   "+Y": 2,
+   "+Z": 1,
+   "-Y": 1,
+   "+X": 5,
+   "-Z": 1
+  },
+  "Speaker R": {
+   "+Z": 2,
+   "+Y": 1,
+   "-X": 1,
+   "+X": 1
+  },
+  "Mic 2": {
+   "-Z": 5,
+   "+Y": 15,
+   "+X": 5,
+   "+Z": 10
+  },
+  "Amp R": {
+   "+X": 10,
+   "+Y": 1,
+   "+Z": 1
+  },
+  "Main power switch": {
+   "+Z": 187,
+   "+X": 76,
+   "-Y": 76,
+   "-X": 84,
+   "+Y": 85
+  },
+  "XIAO ESP32-S3": {
+   "+Z": 81,
+   "+Y": 227,
+   "-X": 75,
+   "-Z": 60,
+   "+X": 20
+  },
+  "2.4 GHz antenna": {
+   "+Z": 1,
+   "-Y": 1
+  },
+  "Luckfox Pico Mini A": {
+   "-Y": 24,
+   "-X": 6,
+   "-Z": 4,
+   "+X": 1,
+   "+Y": 1
+  },
+  "MT3608 boost": {
+   "-X": 4,
+   "-Y": 1
+  },
+  "SC3336 camera": {
+   "-X": 72,
+   "+Y": 14,
+   "-Y": 900,
+   "-Z": 307,
+   "+Z": 287,
+   "+X": 336
+  },
+  "Camera ribbon (FFC)": {
+   "-Y": 28,
+   "-Z": 6,
+   "-X": 7,
+   "+Y": 2
+  }
+ },
+ "PASS": true
+}

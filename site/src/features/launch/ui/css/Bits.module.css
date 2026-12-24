@@ -1,0 +1,24 @@
+.stretch { display: flex; user-select: none; cursor: default; }
+.stretch > span { flex: 1 0 auto; text-align: center; }
+.stretch > :first-child { text-align: left; }
+.stretch > :last-child { text-align: right; }
+
+.button { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; overflow: hidden; border-radius: 99px; background: var(--fill, var(--ink)); color: var(--on, #fff); font-weight: 500; text-decoration: none; transition: color 0.3s, scale 0.2s var(--out); }
+.button::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 110%; aspect-ratio: 1; border-radius: 50%; background: var(--on, #fff); translate: -50% 60%; transition: translate 0.55s var(--out); }
+.button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid var(--fill, var(--ink)); }
+.button:active { scale: 0.95; }
+.roll { display: grid; overflow: hidden; line-height: 1.5; }
+.roll > span { grid-area: 1 / 1; transition: translate 0.45s var(--out); }
+.roll > span + span { translate: 0 110%; }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { color: var(--fill, var(--ink)); }
+  .button:hover::before { translate: -50% -50%; }
+  :is(a, button):hover > .roll > span { translate: 0 -110%; }
+  :is(a, button):hover > .roll > span + span { translate: 0; }
+}
+
+.pointer { position: fixed; z-index: 40; left: 0; top: 0; max-width: 220px; padding: 8px 14px; border-radius: 16px; background: #fff; color: var(--ink); mix-blend-mode: normal; box-shadow: 0 0 0 1.5px var(--ink); font-size: 0.875rem; line-height: 1.35; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.pointer b { display: block; font-weight: 600; font-size: 1rem; }
+.pointer[data-part] { opacity: 1; }
+.pointer:not([data-part])[data-hint]:not([data-hint='']) { opacity: 1; background: var(--ink); color: #fff; box-shadow: 0 0 0 1.5px #fff; }
+.pointer:not([data-part])::before { content: attr(data-hint); }

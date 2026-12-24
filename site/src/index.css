@@ -1,0 +1,32 @@
+:root {
+  --ink: #0a0a0a;
+  --night: #0a0a0a;
+  --bg: #fff; 
+  --fg: var(--ink);
+  --pad: clamp(20px, 3.2vw, 56px);
+  --out: cubic-bezier(0.32, 0.72, 0, 1);
+  font: 400 17px/1.55 'Hanken Grotesk Variable', sans-serif;
+  color: var(--fg);
+  --dark: 0; /* 0 white page, 1 black page. Set by the scene while scrolling */
+  background: color-mix(in srgb, var(--night) calc(var(--dark) * 100%), var(--bg));
+  color-scheme: light;
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { overflow-x: clip; touch-action: pan-y; -webkit-font-smoothing: antialiased; }
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ul, ol, dl, dd { list-style: none; padding: 0; }
+h1, h2, .big { font-family: 'Archivo Variable', sans-serif; font-stretch: 125%; font-weight: 800; letter-spacing: -0.045em; line-height: 0.92; text-wrap: balance; }
+h2 { font-size: clamp(2.5rem, 7.2vw, 8.5rem); }
+h3 { font-weight: 500; font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+::selection { background: var(--fg); color: var(--bg); }
+
+.glasses { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.glasses[data-ready] { opacity: 1; }
+html[data-drag] * { cursor: grabbing !important; user-select: none; }

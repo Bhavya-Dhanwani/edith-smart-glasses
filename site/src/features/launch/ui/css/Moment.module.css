@@ -1,0 +1,58 @@
+.moment { --ground: #000; position: relative; z-index: 3; height: 100svh; background: var(--ground); }
+.moment[data-kind='wall'] { --ground: var(--bg); }
+.moment[data-kind='blinds'] { --ground: var(--night); }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; background: var(--ground); cursor: pointer; }
+.frame { position: absolute; inset: 0; }
+.frame video { width: 100%; height: 100%; object-fit: cover; }
+.frame img { position: absolute; max-width: none; aspect-ratio: 2.4; object-fit: cover; }
+/* Keeps the menu readable over bright frames. */
+.frame::before { content: ''; position: absolute; inset: 0 0 auto; height: 22%; background: linear-gradient(rgb(0 0 0 / 80%), transparent); pointer-events: none; }
+
+/* White letters on black, multiplied: black hides the film, white lets it through. The layer under it lifts the darkest frames, so the word can always be read. */
+.moment[data-kind='letters'] .frame::after { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / 26%); }
+.cut { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; mix-blend-mode: multiply; }
+.cut span { font-size: 24.5vw; line-height: 0.8; white-space: nowrap; }
+.blinds { position: absolute; inset: 0; display: none; }
+.blinds i { flex: 1; margin: 0 -0.5px; background: var(--ground); transform-origin: 0 0; }
+.blinds i:nth-child(even) { transform-origin: 0 100%; }
+
+.sound { position: absolute; z-index: 1; left: 50%; bottom: clamp(24px, 5svh, 56px); translate: -50%; display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 30px 0 26px; border-radius: 99px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); font-weight: 600; font-size: 1.125rem; white-space: nowrap; transition: scale 0.2s var(--out); }
+.sound:active { scale: 0.95; }
+.bars { display: flex; align-items: center; gap: 3px; height: 22px; }
+.bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; scale: 1 0.2; }
+@media (hover: hover) { .sound:hover { scale: 1.05; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sound[aria-pressed='true'] i { animation: beat 0.7s ease-in-out infinite alternate; }
+  .sound i:nth-child(2) { animation-delay: -0.5s !important; }
+  .sound i:nth-child(3) { animation-delay: -0.25s !important; }
+  .sound i:nth-child(4) { animation-delay: -0.6s !important; }
+}
+@keyframes beat { from { scale: 1 0.25; } to { scale: 1 1; } }
+
+/* Scrolling opens each film in the first part, then leaves it filling the window. Browsers without scroll timelines show it open. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .moment { height: 300svh; view-timeline: --moment; }
+    .moment:is([data-kind='screen'], [data-kind='wall']) .frame, .cut span, .frame::after, .blinds i { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --moment; animation-range: contain 4% contain 55%; }
+    .moment[data-kind='screen'] .frame { overflow: hidden; animation-name: grow; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    .moment[data-kind='wall'] .frame { animation-name: into; animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1); }
+    .cut span { transform-origin: 49.46% 50%; animation-name: fly; animation-timing-function: cubic-bezier(0.75, 0, 0.9, 0.45); }
+    .frame::after { animation-name: clear !important; animation-range: contain 25% contain 50% !important; }
+    .blinds { display: flex; }
+    .blinds i { animation-name: open; animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); animation-range: contain calc(2% + var(--n) * 5%) contain calc(28% + var(--n) * 5%); }
+    .blinds i:nth-child(3), .blinds i:nth-child(4) { --n: 0; }
+    .blinds i:nth-child(2), .blinds i:nth-child(5) { --n: 1.5; }
+    .blinds i:nth-child(1), .blinds i:nth-child(6) { --n: 3; }
+  }
+}
+@keyframes grow { from { scale: 0.3; border-radius: 48px; } to { scale: 1; border-radius: 0; } }
+@keyframes into { from { scale: 0.34; } to { scale: 1; } }
+@keyframes fly { to { scale: 34; } }
+@keyframes clear { to { opacity: 0; } }
+@keyframes open { to { scale: 1 0; } }
+
+/* Upright windows: a wide film would lose most of its picture, so it keeps a shape close to its own. */
+@media (max-aspect-ratio: 9/10) {
+  .frame { inset: calc(50% - 50vw) 0; }
+  .frame img { aspect-ratio: 1.5; }
+}

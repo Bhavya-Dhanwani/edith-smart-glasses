@@ -1,0 +1,20 @@
+# EDITH landing page
+
+`npm install`, then `npm run dev`. Production build: `npm run build`.
+
+Set `VITE_SITE_URL` in `.env` to the final address, for example `https://example.com`, before building. Link previews need it.
+
+## 3D glasses
+The glasses on the page are drawn live from `src/assets/edith.glb`. After changing the Blender model, make that file again from the project folder. `film/export.py` lists the exact commands at the top.
+
+Camera positions per chapter are in `src/features/launch/scene/shots.ts`. Part names, their notes and the order they go together are in `parts.ts` beside it.
+
+## Launch film
+Run from the project folder:
+
+```
+blender -b blender/EDITH_final.blend -P site/film/film.py -- wide 0 9999 1   # also: tall, stills
+python site/film/cut.py wide                                                # words, sound, mp4. Also: tall
+```
+
+Changing only the words or the sound needs just the second command, as long as `site/film/_frames/` is still there.

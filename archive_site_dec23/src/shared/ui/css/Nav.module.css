@@ -1,0 +1,16 @@
+.nav { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 28px; padding: 18px var(--pad); color: #fff; mix-blend-mode: difference; }
+.logo { margin-right: auto; font-weight: 600; font-size: 1.1rem; letter-spacing: -0.02em; text-decoration: none; }
+.nav nav { display: flex; gap: 28px; }
+.nav nav a { display: block; overflow: hidden; height: 1.5em; text-decoration: none; }
+.nav nav span { display: block; transition: translate 0.45s var(--ease); }
+.nav nav span::after { content: attr(data-text); display: block; }
+.nav nav a:is(:hover, :focus-visible) span { translate: 0 -1.5em; }
+.line { position: absolute; inset: 0 0 auto; height: 2px; background: currentColor; transform-origin: left; scale: 0 1; }
+@supports (animation-timeline: scroll()) { .line { animation: read linear both; animation-timeline: scroll(root); } }
+@keyframes read { from { scale: 0 1; } to { scale: 1 1; } }
+.theme { width: 44px; height: 44px; display: grid; place-items: center; margin-right: -12px; }
+.theme i { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; overflow: hidden; position: relative; transition: rotate 0.6s var(--ease); }
+.theme i::after { content: ''; position: absolute; inset: 0 50% 0 0; background: currentColor; }
+.theme:hover i { rotate: 90deg; }
+:global([data-theme='dark']) .theme i { rotate: 180deg; }
+@media (max-width: 640px) { .nav nav { display: none; } }

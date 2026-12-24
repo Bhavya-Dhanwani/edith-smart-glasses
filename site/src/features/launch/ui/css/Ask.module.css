@@ -1,0 +1,21 @@
+.ask { --x: 0; --y: 0; --fill: #fff; --on: #0a0a0a; position: relative; z-index: 3; height: 100svh; min-height: 600px; overflow: hidden; background: #000; color: #fff; }
+.sky, .rim { position: absolute; max-width: none; object-fit: cover; }
+.sky { inset: -14%; width: 128%; height: 128%; object-position: 34% 30%; translate: calc(var(--x) * -7%) calc(var(--y) * -7%); }
+.rim { inset: -4%; width: 108%; height: 108%; translate: calc(var(--x) * 0.8%) calc(var(--y) * 0.8%); }
+.title { position: absolute; left: var(--pad); bottom: clamp(24px, 4svh, 48px); font-size: clamp(3.5rem, 11vw, 13rem); line-height: 0.8; }
+.hud { position: absolute; left: 53%; top: 24%; min-width: 280px; color: #dff3ff; font-size: clamp(1rem, 1.7vw, 1.9rem); line-height: 1.4; text-shadow: 0 0 0.6em rgb(150 215 255 / 60%); translate: calc(var(--x) * 6px) calc(var(--y) * 6px); }
+.hud strong { display: block; font-weight: 500; font-size: 3em; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
+.hud i { display: block; height: 3px; margin: 1.6em 0 1.75em; background: currentColor; transform-origin: left; transition: scale 0.4s; }
+.questions { position: absolute; right: var(--pad); bottom: clamp(24px, 4svh, 48px); display: flex; flex-direction: column; align-items: end; gap: 10px; }
+.questions button[aria-pressed='false'] { --fill: #232326; --on: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .hud strong span { display: inline-block; white-space: pre; animation: in 0.5s var(--out) backwards; }
+  @keyframes in { from { opacity: 0; translate: 0 0.4em; filter: blur(6px); } }
+}
+@media (max-aspect-ratio: 9/10) {
+  .sky { object-position: 40% 30%; }
+  .rim { object-position: 56% 50%; }
+  .hud { left: var(--pad); top: 100px; }
+  .title { bottom: 268px; }
+  .questions { left: var(--pad); right: auto; align-items: start; }
+}

@@ -1,0 +1,13 @@
+.player { position: relative; background: #111113; }
+.player video { width: 100%; cursor: pointer; }
+.player button { position: absolute; top: 20px; right: var(--pad); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 99px; background: #f1f1ee; color: #111113; font-size: 0.9rem; font-weight: 500; transition: scale 0.4s var(--ease); }
+.player button:hover { scale: 1.06; }
+.player button:active { scale: 0.95; }
+.player i { display: flex; align-items: center; gap: 2px; height: 14px; }
+.player b { width: 2px; height: 100%; background: currentColor; transform: scaleY(0.25); }
+.player i[data-on='true'] b { animation: level 0.4s ease-in-out infinite alternate; }
+.player i[data-on='true'] b:nth-child(2) { animation-duration: 0.28s; }
+.player i[data-on='true'] b:nth-child(3) { animation-duration: 0.52s; }
+@keyframes level { to { transform: scaleY(1); } }
+@media (max-width: 640px) { .player button { top: 10px; } }
+@media (prefers-reduced-motion: reduce) { .player b { animation: none !important; } }

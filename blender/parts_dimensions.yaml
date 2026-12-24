@@ -1,0 +1,64 @@
+# Every size in the EDITH glasses. Millimetres, degrees and grams.
+# Change a number here, then rebuild:  blender -b -P blender/build_edith.py -- stl render
+# One "NAME: value" per line. Keep each value on its own line.
+# CHECK = not confirmed by a maker's page. Measure your real part before printing.
+
+# --- your head and lenses (replace with the numbers printed inside your own glasses)
+LENS_W: 44.0
+LENS_H: 32.0
+BRIDGE: 21.0            # 65 mm between the pupils
+PANTO: 8.0              # tilt, degrees
+WRAP: 5.0               # face wrap, degrees
+LENS_T: 2.0
+GROOVE: 1.0
+HEAD_X: 70.0            # inner face of each arm (140 mm between the arms)  CHECK on your head
+Y_BEND: 132.6           # where the arm bends down over the ear              CHECK on your head
+CORNEA_GAP: 15.0        # cover glass centre to the eye
+
+# --- printing
+WALL: 1.4
+KNUCKLE: 1.6
+CLR: 0.3                # pocket gap each side, and hinge moving faces. Hinge too tight: +0.05
+FIT: 0.2                # snap gap. Hooks too tight: +0.05
+HOOK_L: 6.0
+HOOK_T: 1.0
+HOOK_O: 0.6
+PETG: 1.27e-3           # g per cubic mm
+
+# --- bought parts: [length, width, thickness]
+XIAO: [21.0, 17.8, 5.0]            # Seeed datasheet
+XIAO_USB: 1.3                      # CHECK  USB-C overhang
+ANT: [30.0, 6.0, 0.3]              # CHECK
+LUCK: [28.14, 21.0, 6.0]           # length and width from Waveshare. CHECK thickness
+CAM_W: 25.0                        # Waveshare
+CAM_H: 24.0                        # Waveshare
+CAM_LEN: 23.95                     # Waveshare, lens front to back of the board
+CAM_PCB: 1.2
+CAM_CONN: 2.0
+CAM_D: 14.0                        # Waveshare, lens diameter
+CAM_CTOP: 8.9                      # CHECK  lens centre below the top edge of the board
+CAM_BASE: [22.5, 16.0, 4.0]        # CHECK  lens holder
+CAM_FRONT_R: 5.0                   # CHECK  front glass radius
+CAM_FOV: 98.3                      # Waveshare, degrees
+SCR_W: 19.0                        # Waveshare module. CHECK, yours is generic
+SCR_H: 22.5                        # Waveshare module. CHECK, yours is generic
+SCR_T: 3.6                         # CHECK
+SCR_ACT: 15.21                     # Waveshare, lit area
+MIC_D: 14.0                        # CHECK
+MIC_T: 3.0                         # CHECK
+AMP: [18.0, 18.0, 3.0]             # CHECK
+SPK: [24.0, 15.0, 4.5]             # CHECK  sold from 3.5 to 5.7 thick
+BAT: [44.0, 20.0, 6.0]             # CHECK  40 mm cell + 4 mm protection board
+BOOST: [36.0, 17.0, 6.5]           # CHECK  some versions are 14 mm tall and do not fit
+SW: [8.6, 3.6, 3.5]                # CHECK
+SW_LEVER: 4.0                      # CHECK
+RING_D: 24.0                       # CHECK  macro lens ring
+RING_T: 5.0                        # CHECK
+GLASS_D: 20.0                      # CHECK
+LENS_SCREEN: 15.0                  # CHECK  most important: macro lens to screen. Measure the focal length
+MIRROR: 18.0                       # standard cover glass size
+MIRROR_T: 0.15
+WIRE_D: 0.6                        # 30 AWG silicone wire
+
+# --- weights, grams each. Published: xiao, antenna, camera, battery, boost. The others are estimates
+WEIGHT: {"xiao": 2.17, "antenna": 0.47, "luckfox": 5.0, "camera": 12.0, "screen": 3.0, "mic": 0.6, "amp": 1.5, "speaker": 3.0, "battery": 9.0, "boost": 4.4, "switch": 0.6, "macro": 5.0, "mirror": 0.18, "optic": 4.0, "wire": 3.0}
