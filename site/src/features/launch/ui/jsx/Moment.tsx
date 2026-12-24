@@ -7,11 +7,13 @@ export interface Sound { on: boolean; toggle: () => void }
 
 /** Slower than this many bytes a second, waiting included, and the sharp films would keep stopping. */
 const ENOUGH = 5.5e5
-let slow = false
-/** Phones and slow connections get the light copy of a film. The 3D model has just been downloaded, so its speed says how fast this connection is. */
-function needsLight() {
+let slow = false, judged = false
+/** The 3D model has just been downloaded, so its speed says how good this route is. If it was slow, films and songs come by the other one. */
+function judge() {
   const model = (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).find((e) => e.name.includes('.glb') && e.transferSize > 0)
-  return slow || innerWidth < 768 || (!!model && model.encodedBodySize / ((model.responseEnd - model.requestStart) / 1000) < ENOUGH)
+  if (judged || !model) return
+  judged = true
+  if (model.encodedBodySize / ((model.responseEnd - model.requestStart) / 1000) < ENOUGH) switchRoute()
 }
 
 /** A film that fills the window while you scroll. It is silent itself: its song is part of the page's soundtrack, which also keeps the picture in time. Each kind arrives in its own way: out of a small screen, through the letters, out of a wall of stills, or from behind blinds. */
@@ -27,7 +29,7 @@ export function Moment({ kind, src, light, still, label, sound, children }: { ki
     /** Load a film from a screen before you reach it, and stop as soon as it is a screen behind you: films you skip past must not slow down the one you land on. */
     const near = new IntersectionObserver(([e]) => {
       if (e.isIntersecting === el.hasAttribute('src')) return
-      if (e.isIntersecting) { el.src = via(needsLight() ? light : src); if (visible) el.play().catch(() => {}) }
+      if (e.isIntersecting) { judge(); el.src = via(slow || innerWidth < 768 ? light : src); if (visible) el.play().catch(() => {}) }
       else { el.removeAttribute('src'); el.load() }
     }, { rootMargin: '100% 0px' })
     near.observe(el.closest('section')!)
