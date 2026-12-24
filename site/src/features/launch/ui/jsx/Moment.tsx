@@ -4,27 +4,51 @@ import { Bars } from './Bits'
 
 export interface Sound { on: boolean; toggle: () => void }
 
+/** Slower than this many bytes a second, waiting included, and the sharp films would keep stopping. */
+const ENOUGH = 5.5e5
+let slow = false
+/** Phones and slow connections get the light copy of a film. The 3D model has just been downloaded, so its speed says how fast this connection is. */
+function needsLight() {
+  const model = (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).find((e) => e.name.includes('.glb') && e.transferSize > 0)
+  return slow || innerWidth < 768 || (!!model && model.encodedBodySize / ((model.responseEnd - model.requestStart) / 1000) < ENOUGH)
+}
+
 /** A film that fills the window while you scroll. It is silent itself: its song is part of the page's soundtrack, which also keeps the picture in time. Each kind arrives in its own way: out of a small screen, through the letters, out of a wall of stills, or from behind blinds. */
-export function Moment({ kind, src, still, label, sound, children }: { kind: 'screen' | 'letters' | 'wall' | 'blinds'; src: string; still: string; label: string; sound: Sound; children?: ReactNode }) {
+export function Moment({ kind, src, light, still, label, sound, children }: { kind: 'screen' | 'letters' | 'wall' | 'blinds'; src: string; light: string; still: string; label: string; sound: Sound; children?: ReactNode }) {
   const film = useRef<HTMLVideoElement>(null)
   useEffect(() => {
-    const el = film.current!; const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const el = film.current!; let visible = false; const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const watch = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) el.pause()
-      else if (!still) el.play().catch(() => {})
+      if (!e.isIntersecting) { visible = false; el.pause() }
+      else if (!still) { visible = true; el.play().catch(() => {}) }
     }, { threshold: 0.35 })
     watch.observe(el.closest('section')!.firstElementChild!)
-    /** Start loading a film a screen before you reach it, so it is ready to play. */
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.preload = 'auto'; near.disconnect() } }, { rootMargin: '100% 0px' })
+    /** Load a film from a screen before you reach it, and stop as soon as it is a screen behind you: films you skip past must not slow down the one you land on. */
+    const near = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === el.hasAttribute('src')) return
+      if (e.isIntersecting) { el.src = needsLight() ? light : src; if (visible) el.play().catch(() => {}) }
+      else { el.removeAttribute('src'); el.load() }
+    }, { rootMargin: '100% 0px' })
     near.observe(el.closest('section')!)
-    return () => { watch.disconnect(); near.disconnect() }
-  }, [])
+    /** Still waiting after two seconds: take the light copy from the same moment, and keep to light ones from here on. */
+    let wait = 0; const flowing = () => clearTimeout(wait)
+    const stuck = () => {
+      clearTimeout(wait)
+      wait = window.setTimeout(() => {
+        slow = true
+        if (!visible || el.readyState > 2 || el.getAttribute('src') !== src) return
+        const at = el.currentTime; el.src = light; el.currentTime = at; el.play().catch(() => {})
+      }, 2000)
+    }
+    el.addEventListener('waiting', stuck); el.addEventListener('playing', flowing)
+    return () => { watch.disconnect(); near.disconnect(); clearTimeout(wait); el.removeEventListener('waiting', stuck); el.removeEventListener('playing', flowing) }
+  }, [src, light])
 
   return (
     <section className={css.moment} data-kind={kind} data-solid aria-label={label}>
       <div className={css.stage} data-hint={sound.on ? 'Click to mute' : 'Click for sound'} onClick={sound.toggle}>
         <div className={css.frame}>
-          <video ref={film} src={src} poster={still} muted loop playsInline preload="none" aria-hidden="true" />
+          <video ref={film} poster={still} muted loop playsInline preload="auto" aria-hidden="true" />
           {kind === 'wall' && children}
         </div>
         {kind !== 'wall' && children}
