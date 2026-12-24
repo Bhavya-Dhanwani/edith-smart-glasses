@@ -13,7 +13,7 @@ const SONGS: Record<string, Song & { url: string; seconds: number }> = {
   screen: { url: hologram, bpm: (80 * 60) / (1239 / 24), beats: 80, seconds: 1239 / 24 },
   letters: { url: edith, bpm: (80 * 60) / (1280 / 24), beats: 80, seconds: 1280 / 24 },
   wall: { url: build, bpm: (144 * 60) / (1249 / 24), beats: 144, seconds: 1249 / 24 },
-  blinds: { url: suit, bpm: (128 * 60) / (1326 / 24), beats: 128, seconds: 1326 / 24 },
+  blinds: { url: suit, bpm: (96 * 60) / (1486 / 24), beats: 96, seconds: 1486 / 24 },
 }
 
 interface Deck { name: string; song: Song & { seconds: number }; source: AudioBufferSourceNode; low: BiquadFilterNode; high: BiquadFilterNode; gain: GainNode; echo: GainNode; startedAt: number }

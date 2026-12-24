@@ -2,7 +2,7 @@
 import subprocess,sys,wave,re; from edit import *; from scipy.signal import resample
 SR=48000
 #        file        bpm      first beat  beat number of the drop
-SONG={'build':('loser',166.010,.360,29),'holo':('starboy',93.0,.528,236),'edith':('sunflower',90.015,.045,106),'suit':('trap',139.005,.159,32)}
+SONG={'build':('loser',166.010,.360,29),'holo':('starboy',93.0,.528,236),'edith':('sunflower',90.015,.045,106),'suit':('starboy',93.0,.512,20)}
 name=sys.argv[1]; f,bpm,p0,kd=SONG[name]; e=EDL(name); n=e.n*SR//24; r=(e.units/12*60/bpm)/(e.n/24)      # r: under 0.2%, so the loop is a whole number of beats and a whole number of frames
 x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'mu/dl/{f}.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'<f4').reshape(-1,2)
 t0=p0+(kd-e.dropu/12)*60/bpm; pad=.25; tail=e.beat/24; L=pad+n/SR+tail+pad
