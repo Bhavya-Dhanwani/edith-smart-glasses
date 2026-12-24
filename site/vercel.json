@@ -4,7 +4,7 @@
   "headers": [
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate, no-transform" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=600, stale-while-revalidate=31536000" }, { "key": "Access-Control-Allow-Origin", "value": "*" }] },
-    { "source": "/assets/(.*)\\.(js|css|glb|m4a)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/assets/(.*)\\.(js|css|glb|m4a)", "headers": [{ "key": "Cache-Control", "value": "private, no-cache" }] },
     { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
   ]
 }
