@@ -94,6 +94,8 @@ export class Soundtrack {
     return { films, near: films.reduce((a, b) => (b.away < a.away ? b : a)) }
   }
 
+  private armed = true
+
   private play(name: string, buffer: AudioBuffer, when: number): Deck {
     const { ctx } = this; const song = SONGS[name]; const source = ctx.createBufferSource()
     source.buffer = buffer; source.loop = true; source.loopStart = EDGE; source.loopEnd = EDGE + song.seconds
@@ -156,6 +158,11 @@ export class Soundtrack {
       this.load(near.name).then((buffer) => { if (this.on) this.change(near.name, buffer, near.open > 0.3) }, (e) => console.warn('No music here', e)).finally(() => { this.loading = false })
     }
     if (!deck) return
+    // The last film opens on a spoken line, so its song starts over as the blinds part: nobody should miss it on the way there.
+    if (deck.name === 'blinds' && near.name === 'blinds') {
+      if (near.open === 0) this.armed = true
+      else if (near.open > 0.5 && this.armed && now > this.busyUntil && !this.loading) { this.armed = false; if (this.position(deck) > 2) { this.change(deck.name, deck.source.buffer!, true); return } }
+    } else this.armed = true
     // Have the songs on either side ready before they are needed.
     const at = films.findIndex((f) => f.name === deck.name); for (const f of [films[at + 1], films[at - 1]]) if (f) void this.load(f.name).catch(() => {})
     const mine = films[at]; const talking = document.querySelector('dialog[open]') ? 0 : 'speechSynthesis' in window && speechSynthesis.speaking ? 0.25 : 1
