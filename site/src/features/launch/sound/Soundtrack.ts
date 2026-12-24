@@ -3,6 +3,7 @@ import edith from '../../../assets/song-edith.m4a'
 import hologram from '../../../assets/song-hologram.m4a'
 import suit from '../../../assets/song-suit.m4a'
 import { cue, type Song } from './mix'
+import { switchRoute, via } from './route'
 
 /** Each file is a film's exact loop with this many seconds of itself added at both ends, so the loop point is clean. */
 const EDGE = 0.25
@@ -63,10 +64,18 @@ export class Soundtrack {
 
   private sleep = () => { if (this.on) void (document.hidden ? this.ctx.suspend() : this.ctx.resume()) }
 
+  /** A song that has not arrived after 7 seconds is asked for again by the other route. */
+  private async fetch(url: string) {
+    for (let tries = 0; ; tries++) try {
+      const r = await fetch(via(url), tries < 3 ? { signal: AbortSignal.timeout(7000) } : {})
+      return new Response(await r.arrayBuffer(), r)
+    } catch (e) { if (tries > 2) throw e; switchRoute() }
+  }
+
   private load(name: string) {
     let buffer = this.buffers.get(name)
     if (!buffer) {
-      buffer = fetch(SONGS[name].url).then((r) => { if (!r.ok) throw new Error(`${r.status} for the ${name} song`); return r.arrayBuffer() }).then((b) => this.ctx.decodeAudioData(b))
+      buffer = this.fetch(SONGS[name].url).then((r) => { if (!r.ok) throw new Error(`${r.status} for the ${name} song`); return r.arrayBuffer() }).then((b) => this.ctx.decodeAudioData(b))
       buffer.catch(() => setTimeout(() => this.buffers.delete(name), 3000)) // try again later
       this.buffers.set(name, buffer)
     }

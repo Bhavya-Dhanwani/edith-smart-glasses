@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import css from '../css/Moment.module.css'
+import { switchRoute, via } from '../../sound/route'
 import { Bars } from './Bits'
 
 export interface Sound { on: boolean; toggle: () => void }
@@ -26,19 +27,19 @@ export function Moment({ kind, src, light, still, label, sound, children }: { ki
     /** Load a film from a screen before you reach it, and stop as soon as it is a screen behind you: films you skip past must not slow down the one you land on. */
     const near = new IntersectionObserver(([e]) => {
       if (e.isIntersecting === el.hasAttribute('src')) return
-      if (e.isIntersecting) { el.src = needsLight() ? light : src; if (visible) el.play().catch(() => {}) }
+      if (e.isIntersecting) { el.src = via(needsLight() ? light : src); if (visible) el.play().catch(() => {}) }
       else { el.removeAttribute('src'); el.load() }
     }, { rootMargin: '100% 0px' })
     near.observe(el.closest('section')!)
-    /** Still waiting after two seconds: take the light copy from the same moment, and keep to light ones from here on. */
+    /** Still waiting after two and a half seconds: take the light copy, by the other route, from the same moment. Keep trying until it flows. */
     let wait = 0; const flowing = () => clearTimeout(wait)
     const stuck = () => {
       clearTimeout(wait)
       wait = window.setTimeout(() => {
-        slow = true
-        if (!visible || el.readyState > 2 || el.getAttribute('src') !== src) return
-        const at = el.currentTime; el.src = light; el.currentTime = at; el.play().catch(() => {})
-      }, 2000)
+        if (!visible || el.readyState > 2 || !el.hasAttribute('src')) return
+        slow = true; switchRoute()
+        const at = el.currentTime; el.src = via(light); el.currentTime = at; el.play().catch(() => {}); stuck()
+      }, 2500)
     }
     el.addEventListener('waiting', stuck); el.addEventListener('playing', flowing)
     return () => { watch.disconnect(); near.disconnect(); clearTimeout(wait); el.removeEventListener('waiting', stuck); el.removeEventListener('playing', flowing) }
