@@ -1,6 +1,7 @@
 /* Order from back to front: the hero name, the canvas (z 1), words (z 2), solid sections (z 3), menu. */
 .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; height: 76px; padding: 0 var(--pad); color: #fff; mix-blend-mode: difference; pointer-events: none; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; pointer-events: auto; }
+.nav button { display: inline-flex; align-items: center; justify-content: end; gap: 10px; min-width: 44px; min-height: 44px; font-weight: 600; line-height: 1.5; pointer-events: auto; }
 .nav nav { display: flex; gap: clamp(18px, 2.6vw, 40px); }
 
 .hero { position: relative; height: 100svh; min-height: 560px; }
@@ -40,6 +41,8 @@
 :global(html[data-flat]) :is(.sense, .contact) { background: var(--night); }
 :global(html[data-flat]) :is(.count, .together) { display: none; }
 
+/* Phones have room for one or the other: the word while it is off, the bars while it is on. */
+@media (max-width: 640px) { .nav button[aria-pressed='false'] > :first-child, .nav button[aria-pressed='true'] > :last-child, .nav button > :last-child > span { display: none; } }
 @media (max-aspect-ratio: 9/10) {
   .name { top: 88px; }
   .sense, .sense.right { justify-content: end; align-items: start; text-align: left; gap: 16px; padding-bottom: 32svh; }

@@ -6,16 +6,17 @@ import launchTallPoster from '../../../../assets/launch-tall.webp'
 import { COUNT } from '../../scene/parts'
 import css from '../css/Chapters.module.css'
 import bits from '../css/Bits.module.css'
-import { Roll, Stretch } from './Bits'
+import { Bars, Roll, Stretch } from './Bits'
 import { Film } from './Film'
 import { Hologram } from './Films'
 import type { Sound } from './Moment'
 
-export function Nav() {
+export function Nav({ sound }: { sound: Sound }) {
   return (
     <header className={css.nav}>
       <a href="#top"><Roll>EDITH</Roll></a>
-      <nav aria-label="Main"><a href="#try"><Roll>Try it</Roll></a><a href="#build"><Roll>Parts</Roll></a><a href="#contact"><Roll>Contact</Roll></a></nav>
+      <nav aria-label="Main"><a href="#try"><Roll>Try it</Roll></a><a href="#build"><Roll>Parts</Roll></a><a href="#contact"><Roll>Contact</Roll></a>
+        <button aria-pressed={sound.on} aria-label="Music" onClick={sound.toggle}><Bars on={sound.on} /><span>Music<span> {sound.on ? 'on' : 'off'}</span></span></button></nav>
     </header>
   )
 }

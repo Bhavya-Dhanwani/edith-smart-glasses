@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GlassesScene } from './features/launch/scene/GlassesScene'
+import { useSoundtrack } from './features/launch/hooks/useSoundtrack'
 import { useScroll } from './features/launch/hooks/useScroll'
 import { Ask } from './features/launch/ui/jsx/Ask'
 import { Pointer } from './features/launch/ui/jsx/Bits'
@@ -12,9 +13,7 @@ export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const counter = useRef<HTMLSpanElement>(null)
   const scene = useRef<GlassesScene>(null)
-  const [on, setOn] = useState(false)
-  /** One switch for every film: you hear whichever one you are looking at. */
-  const sound = { on, toggle: () => setOn(!on) }
+  const sound = useSoundtrack(canvas)
   const [part, setPart] = useState<{ name: string; note: string } | null>(null)
 
   /** The words show at once. The 3D code loads beside them. */
@@ -35,7 +34,7 @@ export default function App() {
   return (
     <>
       <canvas ref={canvas} className="glasses" role="img" aria-label="EDITH, a pair of dark 3D-printed smart glasses. They turn as you scroll or drag." />
-      <Nav />
+      <Nav sound={sound} />
       <main>
         <Hero />
         <Senses sound={sound} onLoud={(on) => { if (scene.current) scene.current.loud = on ? 1 : 0 }} />

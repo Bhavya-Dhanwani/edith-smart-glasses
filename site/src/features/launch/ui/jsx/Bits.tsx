@@ -55,3 +55,6 @@ export function Pointer({ part }: { part: { name: string; note: string } | null 
   }, [])
   return <div ref={tag} className={css.pointer} data-part={part ? '' : undefined} aria-hidden="true">{part && <><b>{part.name}</b>{part.note}</>}</div>
 }
+
+/** Four small bars that dance while there is music. */
+export const Bars = ({ on }: { on: boolean }) => <span className={css.bars} data-on={on ? '' : undefined} aria-hidden="true"><i /><i /><i /><i /></span>

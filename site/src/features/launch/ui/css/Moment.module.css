@@ -18,16 +18,7 @@
 
 .sound { position: absolute; z-index: 1; left: 50%; bottom: clamp(24px, 5svh, 56px); translate: -50%; display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 30px 0 26px; border-radius: 99px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); font-weight: 600; font-size: 1.125rem; white-space: nowrap; transition: scale 0.2s var(--out); }
 .sound:active { scale: 0.95; }
-.bars { display: flex; align-items: center; gap: 3px; height: 22px; }
-.bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; scale: 1 0.2; }
 @media (hover: hover) { .sound:hover { scale: 1.05; } }
-@media (prefers-reduced-motion: no-preference) {
-  .sound[aria-pressed='true'] i { animation: beat 0.7s ease-in-out infinite alternate; }
-  .sound i:nth-child(2) { animation-delay: -0.5s !important; }
-  .sound i:nth-child(3) { animation-delay: -0.25s !important; }
-  .sound i:nth-child(4) { animation-delay: -0.6s !important; }
-}
-@keyframes beat { from { scale: 1 0.25; } to { scale: 1 1; } }
 
 /* Scrolling opens each film in the first part, then leaves it filling the window. Browsers without scroll timelines show it open. */
 @supports (animation-timeline: view()) {

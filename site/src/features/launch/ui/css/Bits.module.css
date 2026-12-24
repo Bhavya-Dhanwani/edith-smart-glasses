@@ -22,3 +22,13 @@
 .pointer[data-part] { opacity: 1; }
 .pointer:not([data-part])[data-hint]:not([data-hint='']) { opacity: 1; background: var(--ink); color: #fff; box-shadow: 0 0 0 1.5px #fff; }
 .pointer:not([data-part])::before { content: attr(data-hint); }
+
+.bars { display: flex; align-items: center; gap: 3px; height: 22px; }
+.bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; scale: 1 0.2; }
+@media (prefers-reduced-motion: no-preference) {
+  .bars[data-on] i { animation: bounce 0.7s ease-in-out infinite alternate; }
+  .bars[data-on] i:nth-child(2) { animation-delay: -0.5s; }
+  .bars[data-on] i:nth-child(3) { animation-delay: -0.25s; }
+  .bars[data-on] i:nth-child(4) { animation-delay: -0.6s; }
+}
+@keyframes bounce { from { scale: 1 0.25; } to { scale: 1 1; } }
