@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import css from '../css/Moment.module.css'
-import { switchRoute, via } from '../../sound/route'
+import { race, switchRoute, via } from '../../sound/route'
 import { Bars } from './Bits'
 
 export interface Sound { on: boolean; toggle: () => void }
@@ -33,13 +33,15 @@ export function Moment({ kind, src, light, still, label, sound, children }: { ki
       else { el.removeAttribute('src'); el.load() }
     }, { rootMargin: '100% 0px' })
     near.observe(el.closest('section')!)
-    /** Still waiting after two and a half seconds: take the light copy, by the other route, from the same moment. Keep trying until it flows. */
+    /** Still waiting after two and a half seconds: take the light copy, by whichever route is quicker, from the same moment. Keep trying until it flows. */
     let wait = 0; const flowing = () => clearTimeout(wait)
     const stuck = () => {
       clearTimeout(wait)
-      wait = window.setTimeout(() => {
-        if (!visible || el.readyState > 2 || !el.hasAttribute('src')) return
-        slow = true; switchRoute()
+      wait = window.setTimeout(async () => {
+        const stalled = () => visible && el.readyState < 3 && el.hasAttribute('src')
+        if (!stalled()) return
+        slow = true; await race(light)
+        if (!stalled()) return
         const at = el.currentTime; el.src = via(light); el.currentTime = at; el.play().catch(() => {}); stuck()
       }, 2500)
     }
